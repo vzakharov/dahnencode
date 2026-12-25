@@ -6,7 +6,7 @@ Convert numbers into easy-to-pronounce phrases with the following characteristic
 * Each word is formed of CONSONANT-VOWEL-CONSONANT trigrams.
 * Consonants are: `[bcdfghklmnpqrstvwxyz]` (note the absence of `j`).
 * Vowels are `[aeiou]`.
-* Two trigrams would come out as slurs, so they borrow the missing `j` and end in it: `faj` and `nij`. Phrases that spell them with a `g` still decode to the same numbers.
+* Six trigrams are slurs, or start words you’d rather not generate, so they borrow the missing `j` for their first letter: `jag`, `jit`, `jaf`, `jeg`, `jig` and `jin`. Phrases generated before 1.2.0, with the original letters, still decode to the same numbers.
 
 Thus, every trigram stores 2000 possible combinations.
 

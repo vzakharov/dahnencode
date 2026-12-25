@@ -2,10 +2,11 @@ const consonants = 'bcdfghklmnpqrstvwxyz'
 const vowels = 'aeiou'
 const letters = [consonants, vowels, consonants]
 
-// Two trigrams are slurs. They end in `j`, which no other trigram has, instead of `g`,
-// so that every other phrase stays as it is and no phrase stands for two numbers.
-const slurs = /(fa|ni)g/g
-const respelled = /(fa|ni)j/g
+// Trigrams that are slurs, or start a word better not generated. They begin with `j`,
+// which no other trigram has, so that every other phrase stays as it is. No two may end
+// alike: `decode` tells them apart by their last two letters.
+const avoided = ['fag', 'hit', 'kaf', 'neg', 'nig', 'pin']
+const avoidedByEnding = new Map(avoided.map(trigram => [trigram.slice(1), trigram]))
 
 /**
  * Converts a number into an easy-to-pronounce phrase.
@@ -18,7 +19,7 @@ const respelled = /(fa|ni)j/g
 export function encode(value: number | bigint | Date): string {
   const phrase = typeof value === 'bigint' ? spellBigInt(value) : spellNumber(Number(value))
 
-  return reverse(reverse(phrase.replace(slurs, '$1j')).replace(/.{6}(?=.{2,}$)/g, '$&-'))
+  return reverse(reverse(respell(phrase)).replace(/.{6}(?=.{2,}$)/g, '$&-'))
 }
 
 /**
@@ -33,10 +34,13 @@ export function decode(text: string): number {
 
 /**
  * Converts a phrase of any length back into the exact number it stands for, as a `bigint`.
- * Phrases spelled with `g` where `encode` now writes `j` give the same number.
+ * A phrase with a trigram that `encode` respells gives the same number either way.
  */
 export function decodeBigInt(text: string): bigint {
-  const phrase = text.replace(/[^a-z]/g, '').replace(respelled, '$1g').replace(/j/g, '')
+  const phrase = text
+    .replace(/[^a-z]/g, '')
+    .replace(/j([aeiou][a-z])/g, (trigram, ending) => avoidedByEnding.get(ending) ?? trigram)
+    .replace(/j/g, '')
   let index = 0
   let multiplier = 1n
   let result = 0n
@@ -95,6 +99,11 @@ function spellBigInt(number: bigint): string {
   } while (rest > 0n)
 
   return phrase
+}
+
+/** Has each avoided trigram of `phrase`, which has no dashes yet, begin with `j`. */
+function respell(phrase: string): string {
+  return phrase.replace(new RegExp(avoided.join('|'), 'g'), trigram => `j${trigram.slice(1)}`)
 }
 
 function unencodable(value: number | bigint): RangeError {
