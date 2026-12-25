@@ -2,7 +2,7 @@
 
 Convert numbers into easy-to-pronounce phrases with the following characteristics:
 * A phrase consists of one more more words separated by dashes.
-* Each word consists of up to six letters. (Only the last word can consist of seven letters.)
+* Each word consists of up to six letters. (Only the first word can consist of seven letters.)
 * Each word is formed of CONSONANT-VOWEL-CONSONANT trigrams.
 * Consonants are: `[bcdfghklmnpqrstvwxyz]` (note the absence of `j`).
 * Vowels are `[aeiou]`.
@@ -41,7 +41,7 @@ Above `Number.MAX_SAFE_INTEGER` (that’s `hod-yuzyas-sopnuq`), use a BigInt: or
 console.log( decode('dahnen-wowsom') )
 // 1643719353368
 
-cosole.log( decode('hellow-worlod') )
+console.log( decode('hellow-worlod') )
 // 4219107344762
 
 console.log( new Date(decode('mother-fucker')) )
@@ -59,10 +59,6 @@ console.log( decodeBigInt('gud-hakfem-kevwag-yodsam-rufyup') )
 ```
 
 `require('dahnencode')` works, too, and TypeScript types are included.
-
-# Try it out
-
-https://ideality-stage.herokuapp.com/test/dahnencode
 
 # Why the fuck?
 
