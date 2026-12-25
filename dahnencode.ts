@@ -2,6 +2,11 @@ const consonants = 'bcdfghklmnpqrstvwxyz'
 const vowels = 'aeiou'
 const letters = [consonants, vowels, consonants]
 
+// Two trigrams are slurs. They end in `j`, which no other trigram has, instead of `g`,
+// so that every other phrase stays as it is and no phrase stands for two numbers.
+const slurs = /(fa|ni)g/g
+const respelled = /(fa|ni)j/g
+
 /**
  * Converts a number into an easy-to-pronounce phrase.
  *
@@ -13,7 +18,7 @@ const letters = [consonants, vowels, consonants]
 export function encode(value: number | bigint | Date): string {
   const phrase = typeof value === 'bigint' ? spellBigInt(value) : spellNumber(Number(value))
 
-  return reverse(reverse(phrase).replace(/.{6}(?=.{2,}$)/g, '$&-'))
+  return reverse(reverse(phrase.replace(slurs, '$1j')).replace(/.{6}(?=.{2,}$)/g, '$&-'))
 }
 
 /**
@@ -26,9 +31,12 @@ export function decode(text: string): number {
   return Number(decodeBigInt(text))
 }
 
-/** Converts a phrase of any length back into the exact number it stands for, as a `bigint`. */
+/**
+ * Converts a phrase of any length back into the exact number it stands for, as a `bigint`.
+ * Phrases spelled with `g` where `encode` now writes `j` give the same number.
+ */
 export function decodeBigInt(text: string): bigint {
-  const phrase = text.replace(/[^bcdfghklmnpqrstvwxyzaeiou]/g, '')
+  const phrase = text.replace(/[^a-z]/g, '').replace(respelled, '$1g').replace(/j/g, '')
   let index = 0
   let multiplier = 1n
   let result = 0n

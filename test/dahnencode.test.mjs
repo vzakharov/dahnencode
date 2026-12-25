@@ -7,12 +7,37 @@ import dahnencode, { decode, decodeBigInt, encode } from '../dahnencode.js'
 const recorded = JSON.parse(readFileSync(new URL('encoded-by-1.0.5.json', import.meta.url), 'utf8'))
 const recordedSafeIntegers = recorded.filter(([number]) => Number.isSafeInteger(number))
 
-test('numbers encode exactly as in 1.0.5', () => {
-  for (const [number, phrase] of recorded) assert.equal(encode(number), phrase, `encode(${number})`)
+const respelled = (phrase) => phrase.replace(/(fa|ni)g/g, '$1j')
+
+test('numbers encode exactly as in 1.0.5, but for the two respelled trigrams', () => {
+  for (const [number, phrase] of recorded) assert.equal(encode(number), respelled(phrase), `encode(${number})`)
 })
 
 test('a bigint encodes the same as the equal safe integer', () => {
-  for (const [number, phrase] of recordedSafeIntegers) assert.equal(encode(BigInt(number)), phrase, `encode(${number}n)`)
+  for (const [number, phrase] of recordedSafeIntegers) assert.equal(encode(BigInt(number)), respelled(phrase), `encode(${number}n)`)
+})
+
+test('two of the 2000 trigrams end in j, and all differ', () => {
+  const trigrams = Array.from({ length: 2000 }, (_, i) => encode(2000 + i).slice(1))
+  assert.deepEqual(trigrams.filter((trigram) => trigram.includes('j')), ['faj', 'nij'])
+  assert.equal(new Set(trigrams).size, 2000)
+})
+
+test('a respelled trigram decodes the same with its g, wherever it comes', () => {
+  for (const slur of ['fag', 'nig']) {
+    for (const phrase of [slur, `${slur}-babbab`, `bab${slur}`, `c-${slur}${slur}`]) {
+      const number = decode(phrase)
+      assert.equal(decode(respelled(phrase)), number)
+      assert.equal(encode(number), encode(BigInt(number)))
+      assert.ok(encode(number).endsWith(respelled(phrase).slice(-3)))
+      assert.doesNotMatch(encode(number), /fag|nig/)
+    }
+  }
+})
+
+test('any other j is ignored', () => {
+  assert.equal(decode('jab'), decode('ab'))
+  assert.equal(decode('fej'), decode('fe'))
 })
 
 test('safe integers survive a round trip', () => {
