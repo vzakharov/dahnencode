@@ -1,6 +1,6 @@
 {
   "name": "dahnencode",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Convert numbers to easy-to-pronounce phrases.",
   "main": "dahnencode.js",
   "types": "dahnencode.d.ts",

@@ -7,12 +7,38 @@ import dahnencode, { decode, decodeBigInt, encode } from '../dahnencode.js'
 const recorded = JSON.parse(readFileSync(new URL('encoded-by-1.0.5.json', import.meta.url), 'utf8'))
 const recordedSafeIntegers = recorded.filter(([number]) => Number.isSafeInteger(number))
 
-test('numbers encode exactly as in 1.0.5', () => {
-  for (const [number, phrase] of recorded) assert.equal(encode(number), phrase, `encode(${number})`)
+const avoided = ['fag', 'hit', 'kaf', 'neg', 'nig', 'pin']
+const respelled = (phrase) => phrase.replace(new RegExp(avoided.join('|'), 'g'), (trigram) => `j${trigram.slice(1)}`)
+
+test('numbers encode exactly as in 1.0.5, but for the respelled trigrams', () => {
+  for (const [number, phrase] of recorded) assert.equal(encode(number), respelled(phrase), `encode(${number})`)
 })
 
 test('a bigint encodes the same as the equal safe integer', () => {
-  for (const [number, phrase] of recordedSafeIntegers) assert.equal(encode(BigInt(number)), phrase, `encode(${number}n)`)
+  for (const [number, phrase] of recordedSafeIntegers) assert.equal(encode(BigInt(number)), respelled(phrase), `encode(${number}n)`)
+})
+
+test('six of the 2000 trigrams begin with j, and all differ', () => {
+  const trigrams = Array.from({ length: 2000 }, (_, i) => encode(2000 + i).slice(1))
+  assert.deepEqual(trigrams.filter((trigram) => trigram.includes('j')), ['jag', 'jit', 'jaf', 'jeg', 'jig', 'jin'])
+  assert.equal(new Set(trigrams).size, 2000)
+})
+
+test('a respelled trigram decodes the same with its own first letter, wherever it comes', () => {
+  for (const trigram of avoided) {
+    for (const phrase of [trigram, `${trigram}-babbab`, `bab${trigram}`, `c-${trigram}${trigram}`]) {
+      const number = decode(phrase)
+      assert.equal(decode(respelled(phrase)), number)
+      assert.equal(encode(number), encode(BigInt(number)))
+      assert.ok(encode(number).endsWith(respelled(phrase).slice(-3)))
+      assert.doesNotMatch(encode(number), new RegExp(avoided.join('|')))
+    }
+  }
+})
+
+test('any other j is ignored', () => {
+  assert.equal(decode('jab'), decode('ab'))
+  assert.equal(decode('faj'), decode('fa'))
 })
 
 test('safe integers survive a round trip', () => {

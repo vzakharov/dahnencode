@@ -4,8 +4,9 @@ Convert numbers into easy-to-pronounce phrases with the following characteristic
 * A phrase consists of one more more words separated by dashes.
 * Each word consists of up to six letters. (Only the first word can consist of seven letters.)
 * Each word is formed of CONSONANT-VOWEL-CONSONANT trigrams.
-* Consonants are: `[bcdfghklmnpqrstvwxyz]` (note the absence of `j`).
+* Consonants are: `[bcdfghklmnpqrstvwxyz]` (note the absence of `j`: it was saving itself for the last item on this list).
 * Vowels are `[aeiou]`.
+* Six trigrams are slurs, or start words you’d rather not generate, so they borrow the missing `j` for their first letter: `jag`, `jit`, `jaf`, `jeg`, `jig` and `jin`. Phrases generated before 1.2.0, with the original letters, still decode to the same numbers.
 
 Thus, every trigram stores 2000 possible combinations.
 
