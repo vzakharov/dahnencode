@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "lib": ["es2020"],
+    "module": "nodenext",
+    "types": [],
+    "strict": true,
+    "declaration": true
+  },
+  "files": ["dahnencode.ts"]
+}

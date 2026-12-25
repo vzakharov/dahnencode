@@ -1,0 +1,4 @@
+node_modules/
+*.tgz
+/dahnencode.js
+/dahnencode.d.ts

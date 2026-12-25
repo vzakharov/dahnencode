@@ -27,7 +27,13 @@ console.log( encode(1234567890) )
 
 console.log( encode(new Date('2022-02-01T12:00:00.000Z')) )
 // 'dahnen-gabbab'
+
+// A BigInt can be as big as you like
+console.log( encode(123456789012345678901234567890n) )
+// 'gud-hakfem-kevwag-yodsam-rufyup'
 ```
+
+Above `Number.MAX_SAFE_INTEGER` (that’s `hod-yuzyas-sopnuq`), use a BigInt: ordinary numbers are no longer exact there. Fractions are dropped. Negative numbers, `NaN` and `Infinity` throw a `RangeError`.
 
 ## Decode
 
@@ -42,6 +48,17 @@ console.log( new Date(decode('mother-fucker')) )
 // Sat Aug 20 2191 16:32:42 GMT+0300 (Moscow Standard Time)
 // (Mark the date!)
 ```
+
+`decode` always returns an ordinary number, so above `Number.MAX_SAFE_INTEGER` you get the closest one JavaScript has. To get the exact value as a BigInt, use `decodeBigInt`:
+
+```
+import { decodeBigInt } from 'dahnencode'
+
+console.log( decodeBigInt('gud-hakfem-kevwag-yodsam-rufyup') )
+// 123456789012345678901234567890n
+```
+
+`require('dahnencode')` works, too, and TypeScript types are included.
 
 # Try it out
 
