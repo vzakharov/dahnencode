@@ -1,10 +1,17 @@
 {
   "name": "dahnencode",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "description": "Convert numbers to easy-to-pronounce phrases.",
   "main": "dahnencode.js",
+  "types": "dahnencode.d.ts",
+  "files": [
+    "dahnencode.js",
+    "dahnencode.d.ts"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc",
+    "test": "node --test",
+    "prepublishOnly": "npm run build && npm test"
   },
   "repository": {
     "type": "git",
@@ -20,5 +27,8 @@
   "bugs": {
     "url": "https://github.com/vzakharov/dahnencode/issues"
   },
-  "homepage": "https://github.com/vzakharov/dahnencode#readme"
+  "homepage": "https://github.com/vzakharov/dahnencode#readme",
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
 }
